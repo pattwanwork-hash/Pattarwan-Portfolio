@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pattarwan Pumnikom — Product Designer</title>
+<meta name="description" content="Pattarwan Pumnikom — UX/UI and Product Designer based in Bangkok, Thailand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/ttf" href="assets/fonts/Urbanist.ttf" crossorigin>
+<link rel="preload" as="image" href="assets/whale.webp">
+<link rel="preload" as="image" href="assets/island-wings.webp">
+<style>
+/* ---------- Urbanist (bundled variable font) ---------- */
+@font-face{font-family:"Urbanist";src:url("assets/fonts/Urbanist.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Urbanist";src:url("assets/fonts/Urbanist-Italic.ttf") format("truetype");font-weight:100 900;font-style:italic;font-display:swap}
+/* ---------- Tokens ---------- */
+:root{
+  --bg:#000;
+  --fg:#fff;
+  --fg-2:rgba(255,255,255,.86);
+  --line:rgba(255,255,255,.32);
+  --pill:rgba(78,78,78,.82);
+  --pill-active:rgba(128,128,128,.62);
+  /* 1u = 1/100 of the 2576×1376 reference artboard, fitted to the viewport */
+  --u:min(1vw, 1.8721vh);
+  --stage-w:calc(var(--u) * 100);
+  --stage-h:calc(var(--u) * 53.416);
+  --font:"Urbanist", "Futura", "Century Gothic", "Avenir Next", system-ui, sans-serif;
+  --mono:"Roboto Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-io:cubic-bezier(.65,0,.35,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--fg);overflow:hidden}
+body{font-family:var(--font);font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img{display:block;max-width:none;user-select:none;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid rgba(255,255,255,.9);outline-offset:4px;border-radius:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Pages (each is its own vertical snap scroller) ---------- */
+.page{
+  position:fixed;inset:0;z-index:1;
+  overflow-y:auto;overflow-x:hidden;
+  scroll-snap-type:y mandatory;
+  overscroll-behavior:contain;
+  scrollbar-width:none;
+  transition:opacity .55s var(--ease), visibility 0s linear .55s;
+}
+.page::-webkit-scrollbar{display:none}
+.page:not(.is-current){opacity:0;visibility:hidden;pointer-events:none}
+.page.is-current{opacity:1;visibility:visible;transition:opacity .55s var(--ease), visibility 0s}
+.page.is-leaving{opacity:0}
+
+.section{
+  position:relative;height:100vh;height:100dvh;width:100%;
+  scroll-snap-align:start;scroll-snap-stop:always;
+  overflow:hidden;
+}
+/* Artboard: the reference composition, scaled to fit and centred */
+.stage{
+  position:absolute;left:50%;top:50%;
+  width:var(--stage-w);height:var(--stage-h);
+  transform:translate(-50%,-50%);
+}
+.abs{position:absolute}
+
+/* Entrance transitions per section */
+.reveal{opacity:0;transform:translate3d(0,calc(var(--u)*1.2),0);transition:opacity .9s var(--ease), transform 1.1s var(--ease)}
+.section.is-active .reveal{opacity:1;transform:none}
+.section.is-active .reveal.d1{transition-delay:.08s}
+.section.is-active .reveal.d2{transition-delay:.16s}
+.section.is-active .reveal.d3{transition-delay:.24s}
+
+/* ---------- Header ---------- */
+.site-header{position:fixed;inset:0 0 auto 0;z-index:20;pointer-events:none}
+.brand{
+  position:absolute;left:calc(var(--u)*3.65);top:calc(var(--u)*2.72);
+  font-size:max(15px, calc(var(--u)*1.6));line-height:1.3;font-weight:400;letter-spacing:.01em;
+  pointer-events:auto;
+}
+.nav{
+  position:absolute;right:calc(var(--u)*3.48);top:calc(var(--u)*4.77);transform:translateY(-50%);
+  display:flex;align-items:center;pointer-events:auto;
+}
+.nav a{
+  position:relative;font-size:max(13px, calc(var(--u)*1.0));letter-spacing:.01em;font-weight:400;
+  opacity:.92;transition:opacity .3s var(--ease);
+  padding:.35em 0;
+}
+.nav a + a{margin-left:max(26px, calc(var(--u)*3.3))}
+.nav a.li{margin-left:max(26px, calc(var(--u)*3.72));display:flex}
+.nav a:hover{opacity:1}
+.nav a.navlink::after{
+  content:"";position:absolute;left:50%;bottom:.05em;height:1px;width:80%;background:currentColor;
+  transform:translateX(-50%) scaleX(0);transform-origin:center;transition:transform .45s var(--ease);
+}
+.nav a.navlink:hover::after{transform:translateX(-50%) scaleX(.45)}
+.nav a.navlink[aria-current="page"]::after{transform:translateX(-50%) scaleX(1)}
+.li svg{width:max(20px, calc(var(--u)*1.02));height:max(20px, calc(var(--u)*1.02))}
+
+/* ---------- Footer ---------- */
+.site-footer{position:fixed;inset:auto 0 0 0;z-index:20;pointer-events:none;height:calc(var(--u)*7)}
+.foot-left{
+  position:absolute;left:calc(var(--u)*3.65);bottom:calc(var(--u)*2.92);
+  font-size:max(11px, calc(var(--u)*.85));line-height:1.5;font-weight:300;color:var(--fg-2);
+}
+.foot-center{
+  position:absolute;left:50%;bottom:calc(var(--u)*3.12);transform:translateX(-50%);
+  font-size:max(11px, calc(var(--u)*.85));font-weight:300;color:var(--fg-2);white-space:nowrap;
+  transition:opacity .4s var(--ease);
+}
+.scroll-arrow{
+  position:absolute;right:calc(var(--u)*3.6);bottom:calc(var(--u)*2.55);
+  width:max(34px, calc(var(--u)*1.9));height:max(34px, calc(var(--u)*1.9));
+  display:grid;place-items:center;pointer-events:auto;border-radius:50%;
+  opacity:.9;transition:opacity .3s var(--ease);
+}
+.scroll-arrow:hover{opacity:1}
+.scroll-arrow svg{width:56%;height:56%;transition:transform .6s var(--ease)}
+.scroll-arrow:hover svg{transform:translateY(3px)}
+.scroll-arrow.is-up svg{transform:rotate(180deg)}
+.scroll-arrow.is-up:hover svg{transform:rotate(180deg) translateY(3px)}
+
+/* ---------- Project filter (WORK only) ---------- */
+.filter{
+  position:fixed;z-index:20;left:50%;
+  bottom:calc(50vh - var(--stage-h)/2 + var(--u)*10.13);
+  transform:translateX(-50%);
+  width:calc(var(--u)*20.4);height:calc(var(--u)*2.95);
+  min-width:300px;min-height:44px;
+  display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.6);
+  padding:0 calc(var(--u)*1.4);
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(92,92,92,.86), rgba(66,66,66,.86));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.35);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:opacity .5s var(--ease), visibility 0s linear .5s, transform .5s var(--ease);
+}
+.filter.is-hidden{opacity:0;visibility:hidden;transform:translate(-50%,10px)}
+.filter:not(.is-hidden){transition:opacity .5s var(--ease), visibility 0s, transform .5s var(--ease)}
+.filter button{
+  position:relative;white-space:nowrap;
+  font-size:max(12px, calc(var(--u)*.86));
+  padding:.42em .8em;border-radius:999px;color:rgba(255,255,255,.9);
+  transition:background-color .45s var(--ease), color .3s var(--ease);
+}
+.filter button.mono{font-family:var(--mono);letter-spacing:.02em}
+.filter button:hover{background-color:rgba(255,255,255,.08)}
+.filter button[aria-pressed="true"]{background-color:var(--pill-active);color:#fff}
+
+/* ---------- Floating whale (global, persistent) ---------- */
+.whale{
+  position:fixed;left:0;top:0;z-index:0;pointer-events:none;
+  width:calc(var(--u)*14.9);aspect-ratio:816 / 699;height:auto;
+  will-change:transform,opacity;transform-origin:50% 50%;
+}
+
+/* ---------- Floating islands ---------- */
+.island{perspective:1200px;pointer-events:none}
+.island .float{will-change:transform;transform-style:preserve-3d}
+.island img{width:100%;height:auto}
+
+/* ---------- Big type ---------- */
+.display{
+  font-weight:400;font-size:calc(var(--u)*12.2);line-height:1;letter-spacing:-.005em;
+  white-space:nowrap;color:#fff;
+}
+
+/* ---------- 1.1 Hero ---------- */
+.hero-line1{left:calc(var(--u)*3.6);top:calc(var(--u)*15.5);z-index:3}
+.hero-line2{right:calc(var(--u)*4.6);top:calc(var(--u)*26.2);z-index:3}
+.slide-word{display:block;transition:opacity 1.2s var(--ease), transform 1.4s var(--ease), filter 1.2s var(--ease)}
+.slide-word + .slide-word{position:absolute;left:0;top:0}
+.slide-word:not(.on){opacity:0;transform:translate3d(0,calc(var(--u)*.8),0);filter:blur(6px)}
+.hero-island{left:calc(var(--u)*9.9);top:calc(var(--u)*21.5);width:calc(var(--u)*34.4);z-index:2}
+.hero-comp{position:absolute;left:0;top:calc(var(--u)*14);width:100%;height:calc(var(--u)*27);z-index:4}
+
+/* ---------- 1.2 Intro ---------- */
+.intro-island{left:calc(var(--u)*8.7);top:calc(var(--u)*15.6);width:calc(var(--u)*41.3)}
+.intro-text{
+  left:calc(var(--u)*51.85);top:calc(var(--u)*18.15);
+  font-size:calc(var(--u)*1.86);line-height:1.18;font-weight:400;letter-spacing:-.005em;z-index:3;
+}
+
+/* ---------- Projects ---------- */
+.projects{
+  left:calc(var(--u)*3.65);top:calc(var(--u)*10.29);
+  width:calc(var(--u)*93.17);height:calc(var(--u)*26.2);
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.proj{position:relative;overflow:hidden;min-width:0;background:#0a0a0a}
+.proj.empty{background:transparent}
+.proj img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease), opacity .8s var(--ease)}
+.proj:hover img{transform:scale(1.018)}
+/* ---------- Project → case study ---------- */
+.proj[data-cs]{cursor:pointer}
+.proj-open{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:flex-start;padding:calc(var(--u)*1.1);background:linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0) 45%);opacity:0;transition:opacity .45s var(--ease)}
+.proj-open span{display:inline-flex;align-items:center;gap:.6em;font-size:max(12px, calc(var(--u)*.78));letter-spacing:.06em;text-transform:uppercase;padding:.75em 1.3em;border-radius:999px;background:var(--pill);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transform:translateY(6px);transition:transform .45s var(--ease)}
+.proj-open span::after{content:"→"}
+.proj:hover .proj-open,.proj-open:focus-visible{opacity:1}
+.proj:hover .proj-open span,.proj-open:focus-visible span{transform:none}
+.proj-open:focus-visible{outline-offset:-3px}
+@media (hover:none){.proj-open{opacity:1;background:none}.proj-open span{transform:none}}
+
+dialog.cs{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000;color:#fff;overflow:hidden;opacity:0;transform:translateY(28px);transition:opacity .45s var(--ease), transform .55s var(--ease)}
+dialog.cs[open].show{opacity:1;transform:none}
+dialog.cs::backdrop{background:rgba(0,0,0,.85)}
+.cs-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.cs-doc{width:min(100%, 1512px);margin:0 auto;padding-bottom:120px}
+.cs-doc img{display:block;width:100%;height:auto;margin-top:-1px;background:#0a0a0a}
+.cs-doc img:first-child{margin-top:0}
+.cs-bar{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,3vw,40px);pointer-events:none}
+.cs-title{pointer-events:auto;font-size:clamp(13px,1vw,16px);letter-spacing:.06em;text-transform:uppercase;padding:.7em 1.2em;border-radius:999px;background:var(--pill);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-close{pointer-events:auto;width:48px;height:48px;border-radius:50%;background:var(--pill);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;place-items:center;transition:background-color .3s}
+.cs-close:hover{background:var(--pill-active)}
+.cs-close svg{width:18px;height:18px}
+.cs-end{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:56px 16px 0}
+.cs-end button{font-size:14px;letter-spacing:.06em;text-transform:uppercase;padding:.9em 1.6em;border-radius:999px;border:1px solid var(--line);transition:background-color .3s}
+.cs-end button:hover{background:rgba(255,255,255,.1)}
+@media (prefers-reduced-motion: reduce){dialog.cs{transition:opacity .2s linear;transform:none}.proj-open,.proj-open span{transition:none}}
+
+
+/* ---------- 2.1 About intro ---------- */
+.portrait-wrap{left:calc(var(--u)*22.05);top:calc(var(--u)*9.2);width:calc(var(--u)*19.9);container-type:inline-size}
+.portrait{position:relative;margin-left:23.9%;width:76.1%;height:auto;
+  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)}
+.about-hi{position:absolute;left:0;top:29.2%;font-size:61.3cqw;line-height:1;font-weight:400;color:#fff;margin:0;letter-spacing:-.005em;pointer-events:none}
+.about-text{
+  left:calc(var(--u)*51.67);top:calc(var(--u)*18.35);width:calc(var(--u)*31.4);
+  font-size:calc(var(--u)*1.16);line-height:1.2;font-weight:400;
+}
+.btn-resume{
+  left:calc(var(--u)*51.67);top:calc(var(--u)*29.93);
+  width:calc(var(--u)*6.75);height:calc(var(--u)*2.04);min-width:110px;min-height:36px;
+  display:grid;place-items:center;border-radius:999px;
+  background:#454545;font-size:max(12px, calc(var(--u)*.8));letter-spacing:.02em;
+  transition:background-color .35s var(--ease), transform .35s var(--ease);
+}
+.btn-resume:hover{background:#5e5e5e}
+
+/* ---------- 2.2 Experience ---------- */
+.exp{
+  left:calc(var(--u)*28.42);top:calc(var(--u)*10.6);width:calc(var(--u)*51);
+  font-size:calc(var(--u)*.93);line-height:1.22;font-weight:400;
+}
+.exp-row{display:grid;grid-template-columns:calc(var(--u)*16.15) 1fr;align-items:center}
+.exp-row + .exp-row{margin-top:calc(var(--u)*2.2)}
+.exp-row:nth-child(2){margin-top:calc(var(--u)*2.6)}
+.exp-co{font-weight:600;font-size:1em}
+.exp-co small{display:block;font-size:.72em;font-weight:600;line-height:1.3}
+.exp ul{list-style:none}
+.exp li{position:relative;padding-left:calc(var(--u)*.72)}
+.exp li::before{content:"·";position:absolute;left:0;top:0;opacity:.85}
+.exp-row{transition:opacity .4s var(--ease)}
+.exp:hover .exp-row{opacity:.55}
+.exp:hover .exp-row:hover{opacity:1}
+
+/* ---------- 2.3 Contact ---------- */
+.lets{left:calc(var(--u)*8.55);top:calc(var(--u)*15.6);z-index:3}
+.connect{left:calc(var(--u)*12.95);top:calc(var(--u)*26.2);z-index:3}
+.tower-island{left:calc(var(--u)*39.25);top:calc(var(--u)*12.58);width:calc(var(--u)*15.6);z-index:2}
+.contact{left:calc(var(--u)*60.56);top:calc(var(--u)*13.1);width:calc(var(--u)*22.5);z-index:4;font-size:calc(var(--u)*1.16)}
+.contact-row{
+  display:flex;align-items:center;width:100%;height:calc(var(--u)*4.16);text-align:left;
+  border-bottom:1px solid var(--line);font-weight:400;
+  transition:opacity .3s var(--ease), padding-left .45s var(--ease);
+}
+.contact-row:last-child{border-bottom:0}
+.contact-row:hover{padding-left:calc(var(--u)*.4)}
+.contact-row .v{position:relative}
+.contact-row .v::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .45s var(--ease)}
+.contact-row:hover .v::after{transform:scaleX(1)}
+
+/* ---------- Toast ---------- */
+.toast{
+  position:fixed;z-index:40;left:50%;top:calc(var(--u)*8);transform:translate(-50%,-8px);
+  background:rgba(60,60,60,.92);border-radius:999px;padding:.7em 1.3em;font-size:14px;
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease), transform .35s var(--ease);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* =========================================================
+   Portrait / narrow screens: re-composed, not just scaled
+   ========================================================= */
+@media (max-aspect-ratio: 1/1), (max-width: 700px){
+  :root{--m:1vw}
+  .page{scroll-snap-type:y mandatory}
+  .section{height:auto;min-height:100vh;min-height:100svh}
+  .stage{position:relative;left:auto;top:auto;transform:none;width:100%;height:auto;min-height:100vh;min-height:100svh;
+    padding:calc(76px + 4vw) 6vw calc(92px + 4vw);display:flex;flex-direction:column;justify-content:center}
+  .abs{position:relative;left:auto!important;top:auto!important;right:auto!important}
+  .brand{left:6vw;top:22px;font-size:15px}
+  .nav{right:6vw;top:42px}
+  .nav a + a{margin-left:22px}
+  .nav a.li{margin-left:22px}
+  .site-footer{height:84px;background:linear-gradient(to top, #000 55%, rgba(0,0,0,0))}
+  .site-header{height:84px;background:linear-gradient(to bottom, #000 55%, rgba(0,0,0,0))}
+  .foot-left{left:6vw;bottom:20px;font-size:11px}
+  .foot-center{display:none}
+  .scroll-arrow{right:calc(6vw - 8px);bottom:14px}
+  .whale{width:34vw}
+  .display{font-size:18.5vw;line-height:.98}
+
+  /* hero */
+  .hero-comp{display:none}
+  .hero-line1{align-self:flex-start}
+  .hero-line2{align-self:flex-end;margin-top:2vw}
+  .hero-island{width:74vw;margin:-6vw auto -10vw;order:0;align-self:center}
+  #s-hero .stage{justify-content:center}
+  .hero-line2.display{font-size:15.6vw}
+
+  /* intro */
+  .intro-island{width:92vw;margin:0 auto 4vw -2vw}
+  .intro-text{font-size:clamp(19px, 5.2vw, 30px)}
+
+  /* projects */
+  .projects{width:100%;height:auto;grid-template-columns:1fr;gap:3vw}
+  .proj{aspect-ratio:16/9}
+  .proj.empty{display:none}
+  .filter{bottom:70px;width:auto;min-width:0;height:44px;padding:0 6px;gap:2px}
+  .filter button{font-size:12.5px}
+  .work .stage{padding-bottom:calc(150px + 4vw)}
+
+  /* about */
+  .portrait-wrap{width:74vw;margin:0 auto}
+  .about-text{width:100%;font-size:clamp(16px, 4.3vw, 22px);margin-top:4vw}
+  .btn-resume{margin-top:5vw;width:auto;padding:0 26px;font-size:13px;align-self:flex-start}
+  .exp{width:100%;font-size:clamp(13px, 3.6vw, 17px)}
+  .exp-row{grid-template-columns:1fr;gap:6px}
+  .exp-row + .exp-row, .exp-row:nth-child(2){margin-top:6vw}
+  .exp li{padding-left:12px}
+
+  /* contact */
+  .lets.display,.connect.display{font-size:16.5vw}
+  .lets{align-self:flex-start}
+  .connect{align-self:flex-start;margin-top:-1vw}
+  .tower-island{position:absolute!important;width:32vw;right:8vw!important;left:auto!important;top:calc(70px + 2vw)!important;opacity:.95}
+  .contact{width:100%;font-size:clamp(16px, 4.4vw, 22px);margin-top:8vw}
+  .contact-row{height:58px}
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce){
+  .reveal{transform:none!important;transition:opacity .2s linear!important}
+  .slide-word{transition:opacity .3s linear!important;transform:none!important;filter:none!important}
+  .page{transition-duration:.15s!important}
+  .proj img{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <a class="brand" href="#work" data-nav="work" aria-label="Pattarwan Pumnikom — back to work">PATTARWAN<br>PUMNIKOM</a>
+  <nav class="nav" aria-label="Primary">
+    <a class="navlink" href="#work" data-nav="work" aria-current="page">WORK</a>
+    <a class="navlink" href="#about" data-nav="about">ABOUT</a>
+    <a class="li" href="https://www.linkedin.com/in/pattarwan-pumnikom-11b4091ba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile (opens in a new tab)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2.5h18a.5.5 0 0 1 .5.5v18a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5Zm3.3 7.4V18h2.6V9.9H6.3Zm1.3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm3.4 4V18h2.6v-4.3c0-1.1.2-2.2 1.6-2.2 1.4 0 1.4 1.3 1.4 2.3V18h2.6v-4.7c0-2.3-.5-4-3.2-4-1.3 0-2.1.7-2.5 1.4V9.9H11Z"/></svg>
+    </a>
+  </nav>
+</header>
+
+<!-- Persistent whale -->
+<canvas class="whale" id="whale" aria-hidden="true"></canvas>
+
+<main>
+<!-- ===================== WORK ===================== -->
+<div class="page work is-current" id="page-work" data-page="work" aria-label="Work">
+
+  <section class="section" id="s-hero" data-filter="none" aria-label="Introduction">
+    <h1 class="sr-only">Pattarwan Pumnikom — Product Designer and UX/UI Designer</h1>
+    <div class="stage">
+      <div class="hero-comp" id="heroComp" aria-hidden="true"></div>
+      <div class="abs island hero-island" data-island><div class="float"><img src="assets/island-wings.webp" width="1300" height="694" alt="" fetchpriority="high"></div></div>
+      <div class="abs display hero-line1" aria-hidden="true">
+        <span class="slide-word on">PRODUCT</span><span class="slide-word">UX / UI</span>
+      </div>
+      <div class="abs display hero-line2" aria-hidden="true">DESIGNER</div>
+    </div>
+  </section>
+
+  <section class="section" id="s-intro" data-filter="none" aria-label="About my work">
+    <div class="stage">
+      <div class="abs island intro-island reveal" data-island><div class="float"><img src="assets/island-driftwood.webp" width="1300" height="694" alt="" loading="lazy" decoding="async"></div></div>
+      <p class="abs intro-text reveal d1">Product Designer &amp; UX/UI Designer<br>With 7 Years Of Experience<br>In End-To-End Product Design,<br>UX Research, And UI Development<br>Across Enterprise Platforms<br>And Consumer Products.</p>
+    </div>
+  </section>
+
+  <!-- Go-Live projects -->
+  <section class="section" data-filter="live" aria-label="Go-live projects: The Voice Thailand 2026">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="voice" data-title="The Voice Thailand 2026"><img src="assets/p1.3-a.webp" srcset="assets/p1.3-a-1200.webp 1200w, assets/p1.3-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="The Voice Thailand 2026 application-result page on TrueID, shown on a laptop" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="voice-gamification" data-title="The Voice Thailand Gamification"><img src="assets/p1.3-b.webp" srcset="assets/p1.3-b-1200.webp 1200w, assets/p1.3-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="The Voice Thailand 2026 special-activity screen in the TrueID mobile app" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="live" aria-label="Go-live projects: CTRL+G and Hello Self Love">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="ctrlg" data-title="Ctrl G"><img src="assets/p1.4-a.webp" srcset="assets/p1.4-a-1200.webp 1200w, assets/p1.4-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="CTRL+G esports tournament schedule app on several phones" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="hello-self-love" data-title="Hello Self Love"><img src="assets/p1.4-b.webp" srcset="assets/p1.4-b-1200.webp 1200w, assets/p1.4-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Hello Self Love — Miriam course and audio book website on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="live" aria-label="Go-live projects: TrueID login and Robot MAX">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="trueid-login" data-title="TrueID Login"><img src="assets/p1.5-a.webp" srcset="assets/p1.5-a-1200.webp 1200w, assets/p1.5-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="TrueID login and registration screens on two phones" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="robot-max" data-title="Robot Max"><img src="assets/p1.5-b.webp" srcset="assets/p1.5-b-1200.webp 1200w, assets/p1.5-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Robot MAX face interface designed for AIS" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="live" aria-label="Go-live projects: MAX Ventures and Gourmet Eats">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="max-ventures" data-title="MAX Ventures"><img src="assets/p1.6-a.webp" srcset="assets/p1.6-a-1200.webp 1200w, assets/p1.6-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="MAX Ventures website on laptop and phone" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="gourmet-eats" data-title="Gourmet Eats"><img src="assets/p1.6-b.webp" srcset="assets/p1.6-b-1200.webp 1200w, assets/p1.6-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Gourmet Eats rewards campaign on a phone" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="live" aria-label="Go-live projects: Yuenyen and Rabbit Care">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="yuenyen" data-title="Yuenyen"><img src="assets/p1.7-a.webp" srcset="assets/p1.7-a-1200.webp 1200w, assets/p1.7-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Yuenyen data-management dashboard on laptop and phone" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="rabbit-care" data-title="Rabbit Care"><img src="assets/p1.7-b.webp" srcset="assets/p1.7-b-1200.webp 1200w, assets/p1.7-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Rabbit Care car-insurance purchase flow on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="live" aria-label="Go-live projects: Knorr campaign and Loy Krathong Online">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="muketing" data-title="Knorr Fortune Card"><img src="assets/p1.8-a.webp" srcset="assets/p1.8-a-1200.webp 1200w, assets/p1.8-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Knorr fortune-card campaign web app on a phone" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="loy-krathong" data-title="Loy Krathong Online"><img src="assets/p1.8-b.webp" srcset="assets/p1.8-b-1200.webp 1200w, assets/p1.8-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Loy Krathong Online web app on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+
+  <!-- Unlaunched projects -->
+  <section class="section" data-filter="unlaunched" aria-label="Unlaunched projects: Tantun Inter Group and Hectocornlabs">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="tantun" data-title="Tantun Inter Group"><img src="assets/p1.9-a.webp" srcset="assets/p1.9-a-1200.webp 1200w, assets/p1.9-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Tantun Inter Group website on a laptop" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="hectocorn" data-title="Hectocorn Labs"><img src="assets/p1.9-b.webp" srcset="assets/p1.9-b-1200.webp 1200w, assets/p1.9-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Hectocornlabs website on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="unlaunched" aria-label="Unlaunched projects: MBK Mall and e-signature landing page">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="mbk" data-title="MBK Mall"><img src="assets/p1.10-a.webp" srcset="assets/p1.10-a-1200.webp 1200w, assets/p1.10-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="MBK Mall e-commerce website on a laptop" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="behalf" data-title="Behalf"><img src="assets/p1.10-b.webp" srcset="assets/p1.10-b-1200.webp 1200w, assets/p1.10-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="E-signature product landing page — Know the Signer, Secure the Agreement" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="unlaunched" aria-label="Unlaunched projects: Flow Fillment and restaurant website">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="flowfillment" data-title="Flowfillment"><img src="assets/p1.11-a.webp" srcset="assets/p1.11-a-1200.webp 1200w, assets/p1.11-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Flow Fillment e-commerce fulfilment website on a laptop" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="bomba" data-title="BOMBA Tapas"><img src="assets/p1.11-b.webp" srcset="assets/p1.11-b-1200.webp 1200w, assets/p1.11-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Dark restaurant branch-selection website on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+  <section class="section" data-filter="unlaunched" aria-label="Unlaunched projects: Phitsanulok risk points and Wolffia superfood">
+    <div class="stage"><div class="abs projects reveal">
+      <figure class="proj" data-cs="phitsanulok" data-title="Phitsanulok Risk Map"><img src="assets/p1.12-a.webp" srcset="assets/p1.12-a-1200.webp 1200w, assets/p1.12-a.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Phitsanulok province risk-points website on a laptop" loading="lazy" decoding="async"></figure>
+      <figure class="proj" data-cs="wolffia" data-title="Wolffia"><img src="assets/p1.12-b.webp" srcset="assets/p1.12-b-1200.webp 1200w, assets/p1.12-b.webp 2000w" sizes="(max-aspect-ratio: 1/1) 92vw, (max-width: 700px) 92vw, 47vw" width="2000" height="1125" alt="Wolffia superfood website on a laptop" loading="lazy" decoding="async"></figure>
+    </div></div>
+  </section>
+</div>
+
+<!-- ===================== ABOUT ===================== -->
+<div class="page about" id="page-about" data-page="about" aria-label="About" inert>
+
+  <section class="section" aria-label="Hi">
+    <div class="stage">
+      <div class="abs portrait-wrap reveal">
+        <img class="portrait" src="assets/portrait.webp" width="813" height="1791" alt="Portrait of Pattarwan Pumnikom" loading="lazy" decoding="async">
+        <h2 class="about-hi">HI!</h2>
+      </div>
+      <p class="abs about-text reveal d1">UX/UI Designer<br>With 7 Years Of Experience Designing End-To-End Digital Products Across Telecommunications, Insurance, Enterprise Software, Marketing Technology, And Entertainment. Leads Work From Discovery And UX Research To High-Fidelity Design, Stakeholder Presentations, And Developer Handoff.</p>
+      <a class="abs btn-resume reveal d2" id="resumeBtn" href="https://drive.google.com/file/d/1AUYSmjHrBWuRo8dziZgtBS8vnucuOzKx/view?usp=sharing" target="_blank" rel="noopener noreferrer">RESUME</a>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Work experience">
+    <div class="stage">
+      <h2 class="sr-only">Work experience</h2>
+      <div class="abs exp reveal">
+        <div class="exp-row">
+          <div><div class="exp-co">Chanwanich</div>Senior UX/<br>UI Designer<br>Oct – Nov 2026</div>
+          <ul><li>Led UX research, information architecture, user roles, and sitemaps for public-sector enterprise platforms.</li><li>Planned design work and competitor analysis with the cross-functional team.</li></ul>
+        </div>
+        <div class="exp-row">
+          <div><div class="exp-co">True Digital (Contract)</div>UX/UI Designer<br>Jan – Sep 2026</div>
+          <ul><li>Led end-to-end UX/UI for The Voice Thailand 2026 and customer-facing TrueID features.</li><li>Delivered UX research, prototypes, high-fidelity UI, motion design, and developer handoff.</li></ul>
+        </div>
+        <div class="exp-row">
+          <div><div class="exp-co">ANTS<small>Advance Network Technology &amp; Service</small></div>UX/ UI Specialist<br>2022 – 2025</div>
+          <ul><li>Led end-to-end UX/UI for SMS Marketing, Survey Platforms, websites, web apps, and internal systems.</li><li>Facilitated requirement workshops and turned business needs into user-centered solutions.</li></ul>
+        </div>
+        <div class="exp-row">
+          <div><div class="exp-co">Rabbit Care</div>UX/UI Designer<br>2021 – 2022</div>
+          <ul><li>Redesigned insurance purchasing to support self-service and reduce reliance on call centers.</li><li>Built and maintained the Design System and supported the website rebrand.</li></ul>
+        </div>
+        <div class="exp-row">
+          <div><div class="exp-co">PTG Energy</div>UX/UI Designer<br>2021</div>
+          <ul><li>Sole Product Designer owning the full process; led MAX Venture's identity, website, and admin platform.</li></ul>
+        </div>
+        <div class="exp-row">
+          <div><div class="exp-co">AIS</div>UX/UI Designer<br>2019 – 2020</div>
+          <ul><li>Recruited before graduation; designed the UI for MAX Robot, deployed at AIS Shop, CentralWorld.</li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Contact">
+    <div class="stage">
+      <h2 class="sr-only">Let's connect</h2>
+      <div class="abs island tower-island reveal" data-island><div class="float"><img src="assets/island-tower.webp" width="760" height="1140" alt="" loading="lazy" decoding="async"></div></div>
+      <div class="abs display lets reveal" aria-hidden="true">Let’s</div>
+      <div class="abs display connect reveal d1" aria-hidden="true">CONNECT</div>
+      <div class="abs contact reveal d2">
+        <a class="contact-row" href="tel:+66984519469" aria-label="Call +66 98 451 9469"><span class="v">Tel : (+66) 984519469</span></a>
+        <button class="contact-row" type="button" id="copyLine" aria-label="Copy Line ID ppe."><span class="v">Line ID : ppe.</span></button>
+        <a class="contact-row" href="mailto:pattwan.work@gmail.com" aria-label="Email pattwan.work@gmail.com"><span class="v">Email : pattwan.work@gmail.com</span></a>
+      </div>
+    </div>
+  </section>
+</div>
+</main>
+
+<!-- Fixed project filter -->
+<div class="filter is-hidden" id="filter" role="group" aria-label="Project category">
+  <button type="button" data-go="live" aria-pressed="false">Go-Live Project</button>
+  <button type="button" class="mono" data-go="unlaunched" aria-pressed="false">Unlaunched Project</button>
+</div>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <p class="foot-left">UX / UI and PRODUCT DESIGNER<br>Currently based in Bangkok, Thailand</p>
+  <p class="foot-center" id="footHint" aria-live="polite">Scroll Down to View all work.</p>
+  <button class="scroll-arrow" id="arrow" type="button" aria-label="Next section">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M5.5 14l6.5 6.5 6.5-6.5"/></svg>
+  </button>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  /* Replace with the real resume URL (PDF or Drive link) when available. */
+  const RESUME_URL = "https://drive.google.com/file/d/1AUYSmjHrBWuRo8dziZgtBS8vnucuOzKx/view?usp=sharing";
+
+  const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  const compactMQ = matchMedia('(max-aspect-ratio: 1/1), (max-width: 700px)');
+  let reduce = reduceMQ.matches;
+  reduceMQ.addEventListener?.('change', e => reduce = e.matches);
+
+  const pages = {
+    work: document.getElementById('page-work'),
+    about: document.getElementById('page-about'),
+  };
+  const filter = document.getElementById('filter');
+  const filterBtns = [...filter.querySelectorAll('button')];
+  const arrow = document.getElementById('arrow');
+  const footHint = document.getElementById('footHint');
+  const toastEl = document.getElementById('toast');
+
+  let currentPage = 'work';
+  const state = { work: { idx: 0 }, about: { idx: 0 } };
+  const sectionsOf = name => [...pages[name].querySelectorAll(':scope > .section')];
+
+  /* ---------------- Toast ---------------- */
+  let toastT;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  /* ---------------- Section navigation ---------------- */
+  let navLockUntil = 0;
+  function goTo(i, opts = {}){
+    const secs = sectionsOf(currentPage);
+    i = Math.max(0, Math.min(secs.length - 1, i));
+    const el = pages[currentPage];
+    navLockUntil = performance.now() + (reduce ? 120 : 850);
+    el.scrollTo({ top: secs[i].offsetTop, behavior: (reduce || opts.instant) ? 'auto' : 'smooth' });
+    setActive(i);
+  }
+
+  function computeIndex(name){
+    const el = pages[name], secs = sectionsOf(name);
+    const probe = el.scrollTop + el.clientHeight * 0.5;
+    let idx = 0;
+    secs.forEach((s, k) => { if (s.offsetTop <= probe) idx = k; });
+    return idx;
+  }
+
+  function setActive(i){
+    const secs = sectionsOf(currentPage);
+    state[currentPage].idx = i;
+    secs.forEach((s, k) => s.classList.toggle('is-active', k === i));
+    // arrow reflects position: down on first section, up anywhere else
+    const up = i > 0;
+    arrow.classList.toggle('is-up', up);
+    arrow.setAttribute('aria-label', up ? 'Previous section' : 'Next section');
+    // footer hint
+    const hint = (currentPage === 'work' && i > 0) ? 'Scroll Down to View more work.' : 'Scroll Down to View all work.';
+    if (footHint.textContent !== hint){
+      footHint.style.opacity = 0;
+      setTimeout(() => { footHint.textContent = hint; footHint.style.opacity = ''; }, 220);
+    }
+    // filter
+    if (currentPage === 'work'){
+      const f = secs[i].dataset.filter;
+      filter.classList.toggle('is-hidden', i === 0);
+      filterBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.go === f)));
+    } else {
+      filter.classList.add('is-hidden');
+    }
+  }
+
+  // keep state in sync with any scroll (touch, keyboard focus, programmatic)
+  Object.keys(pages).forEach(name => {
+    const el = pages[name];
+    el.addEventListener('scroll', () => {
+      if (name !== currentPage) return;
+      scrollVel += el.scrollTop - lastScrollTop[name];
+      lastScrollTop[name] = el.scrollTop;
+      if (performance.now() < navLockUntil) return;
+      const i = computeIndex(name);
+      if (i !== state[name].idx) setActive(i);
+    }, { passive: true });
+    el.addEventListener('scrollend', () => {
+      if (name !== currentPage) return;
+      navLockUntil = 0;
+      const i = computeIndex(name);
+      if (i !== state[name].idx) setActive(i);
+    });
+  });
+  const lastScrollTop = { work: 0, about: 0 };
+  let scrollVel = 0;
+
+  /* Wheel / trackpad: one section per gesture on the artboard layout */
+  let wheelLocked = false, lastWheel = 0, unlockTimer = null;
+  function scheduleUnlock(){
+    clearTimeout(unlockTimer);
+    const check = () => {
+      const now = performance.now();
+      if (now >= navLockUntil && now - lastWheel > 200) wheelLocked = false;
+      else unlockTimer = setTimeout(check, 60);
+    };
+    unlockTimer = setTimeout(check, 60);
+  }
+  Object.values(pages).forEach(el => {
+    el.addEventListener('wheel', e => {
+      if (compactMQ.matches || e.ctrlKey) return;      // native snap on compact layouts; allow pinch-zoom
+      e.preventDefault();
+      lastWheel = performance.now();
+      if (wheelLocked) return;
+      const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : 0;
+      if (Math.abs(d) < 6) return;
+      wheelLocked = true;
+      goTo(state[currentPage].idx + (d > 0 ? 1 : -1));
+      scheduleUnlock();
+    }, { passive: false });
+  });
+
+  /* ---------------- Case studies: each project opens its own page ---------------- */
+  const csEl = { open: false };
+  document.querySelectorAll('.proj[data-cs]').forEach(fig => {
+    const slug = fig.dataset.cs;
+    const name = fig.dataset.title || slug;
+    const a = document.createElement('a');
+    a.className = 'proj-open';
+    a.href = 'work/' + slug + '.html';
+    a.setAttribute('aria-label', 'View case study: ' + name);
+    a.innerHTML = '<span>View case study</span>';
+    fig.appendChild(a);
+  });
+
+  /* Keyboard */
+  document.addEventListener('keydown', e => {
+    if (csEl.open) return;
+    if (e.altKey || e.metaKey || e.ctrlKey) return;
+    const t = e.target;
+    if (t.closest && t.closest('input, textarea, select, [contenteditable]')) return;
+    const i = state[currentPage].idx;
+    const onBtn = t.tagName === 'BUTTON' || t.tagName === 'A';
+    let next = null;
+    switch (e.key){
+      case 'ArrowDown': case 'PageDown': next = i + 1; break;
+      case 'ArrowUp': case 'PageUp': next = i - 1; break;
+      case ' ': if (onBtn) return; next = e.shiftKey ? i - 1 : i + 1; break;
+      case 'Home': next = 0; break;
+      case 'End': next = sectionsOf(currentPage).length - 1; break;
+      default: return;
+    }
+    e.preventDefault();
+    if (performance.now() < navLockUntil - 450) return; // avoid key-repeat skipping
+    goTo(next);
+  });
+
+  arrow.addEventListener('click', () => {
+    const i = state[currentPage].idx;
+    goTo(i === 0 ? 1 : i - 1);
+  });
+
+  filterBtns.forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const target = sectionsOf('work').findIndex(s => s.dataset.filter === b.dataset.go);
+    if (target >= 0) goTo(target);
+  }));
+
+  /* ---------------- Page routing (WORK / ABOUT) ---------------- */
+  let pageToken = 0;
+  function showPage(name, { instant = false } = {}){
+    if (!pages[name]) name = 'work';
+    document.querySelectorAll('.navlink').forEach(a => {
+      if (a.dataset.nav === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (name === currentPage){
+      goTo(0, { instant });
+      return;
+    }
+    const token = ++pageToken;
+    const from = pages[currentPage], to = pages[name];
+    currentPage = name;
+    filter.classList.add('is-hidden');
+    from.classList.add('is-leaving');
+    const dur = (instant || reduce) ? 0 : 420;
+    setTimeout(() => {
+      if (token !== pageToken) { from.classList.remove('is-leaving'); return; }
+      from.classList.remove('is-current', 'is-leaving');
+      from.setAttribute('inert', '');
+      to.removeAttribute('inert');
+      to.scrollTop = 0; lastScrollTop[name] = 0;
+      sectionsOf(name).forEach(s => s.classList.remove('is-active'));
+      to.classList.add('is-current');
+      // next frame so entrance transitions play
+      requestAnimationFrame(() => requestAnimationFrame(() => setActive(0)));
+    }, dur);
+  }
+  document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const name = a.dataset.nav;
+    if (location.hash !== '#' + name) {
+      try { history.pushState(null, '', '#' + name); } catch(_) {}
+    }
+    showPage(name);
+  }));
+  addEventListener('hashchange', () => showPage((location.hash || '#work').slice(1)));
+  addEventListener('popstate', () => showPage((location.hash || '#work').slice(1)));
+
+  /* ---------------- Hero slideshow (15s, pause on hover) ---------------- */
+  const words = [...document.querySelectorAll('.hero-line1 .slide-word')];
+  const heroComp = document.getElementById('heroComp');
+  const heroSection = document.getElementById('s-hero');
+  let slide = 0, elapsed = 0, paused = false, lastTick = performance.now();
+  const SLIDE_MS = 15000;
+  // hover anywhere over the headline/island composition pauses the slideshow
+  heroSection.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = heroComp.getBoundingClientRect();
+    paused = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  });
+  heroSection.addEventListener('pointerleave', () => { paused = false; });
+  function tickSlides(now){
+    const dt = Math.min(now - lastTick, 250); lastTick = now;
+    if (!paused && !document.hidden) elapsed += dt;
+    if (elapsed >= SLIDE_MS){
+      elapsed = 0; slide = (slide + 1) % words.length;
+      words.forEach((w, k) => w.classList.toggle('on', k === slide));
+    }
+  }
+
+  /* ---------------- Whale: persistent, body-flexing swim ----------------
+     The whale image is drawn into a canvas as thin vertical slices. Each slice is
+     displaced by a travelling wave that grows toward the tail, so the body flexes
+     and the flukes beat up and down like a real whale. Speed cycles between
+     power strokes and glides; depth changes make it drift nearer and farther. */
+  const whale = document.getElementById('whale');
+  const wctx = whale.getContext('2d');
+  const wimg = new Image();
+  const IW = 816, IH = 448, PADF = 0.28;      // vertical headroom for tail motion
+  let wready = false, cw = 0, ch = 0;
+  function sizeWhale(){
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = whale.getBoundingClientRect().width || 300;
+    cw = Math.max(2, Math.round(w * dpr));
+    ch = Math.max(2, Math.round(w * (IH / IW) * (1 + 2 * PADF) * dpr));
+    if (whale.width !== cw) whale.width = cw;
+    if (whale.height !== ch) whale.height = ch;
+  }
+  wimg.onload = () => { wready = true; sizeWhale(); drawWhale(0, 0); };
+  wimg.src = 'assets/whale.webp';
+  addEventListener('resize', sizeWhale);
+
+  const SLICES = 90;
+  function drawWhale(phase, amp){
+    if (!wready) return;
+    wctx.clearRect(0, 0, cw, ch);
+    const bodyH = cw * IH / IW, top0 = (ch - bodyH) / 2, dw = cw / SLICES, sw = IW / SLICES;
+    // keep the head steady: measure the head's own displacement and subtract a part of it
+    const headOff = amp * bodyH * 0.05 * Math.sin(phase);
+    for (let i = 0; i < SLICES; i++){
+      const u = (i + 0.5) / SLICES;                       // 0 = head (left), 1 = flukes (right)
+      const env = 0.05 + 0.95 * Math.pow(u, 2.4);         // stiff head, flexible tail stock
+      const off = amp * bodyH * env * Math.sin(phase - u * 2.7) - headOff * 0.6;
+      wctx.drawImage(wimg, i * sw, 0, sw + 0.5, IH, i * dw, top0 + off, dw + 1, bodyH);
+    }
+  }
+
+  let wt = 0, T = 0, prevX = null, prevY = null, facing = 1, rot = 0, wphase = 0, ampS = 0.06;
+  const P = { p1: 2.498, p2: Math.PI / 2, p3: -0.5, p4: 0 };
+  function whalePos(t, W, H){
+    return [
+      W * (0.5 + 0.36 * Math.sin(0.105 * t + P.p1) + 0.07 * Math.sin(0.26 * t + P.p2)),
+      H * (0.42 + 0.2 * Math.sin(0.16 * t + P.p3) + 0.06 * Math.sin(0.39 * t + P.p4)),
+    ];
+  }
+  function tickWhale(dt){
+    const W = innerWidth, H = innerHeight;
+    const ww = whale.offsetWidth, wh = whale.offsetHeight;
+    if (reduce){
+      drawWhale(0, 0);
+      whale.style.opacity = 1;
+      whale.style.transform = `translate3d(${W*0.74 - ww/2}px, ${H*0.31 - wh/2}px, 0)`;
+      return;
+    }
+    const s = dt / 1000;
+    T += s;
+    // swim rhythm: power strokes then glides
+    const speed = 0.72 + 0.38 * Math.sin(T * 0.23) + 0.08 * Math.sin(T * 0.61);   // ~0.3 – 1.2
+    wt += s * speed;
+    const thrust = Math.max(0, Math.min(1, (speed - 0.55) / 0.55));
+    ampS += ((0.035 + 0.085 * thrust) - ampS) * Math.min(1, s * 1.5);
+    wphase += s * Math.PI * 2 * (0.32 + 0.38 * speed);
+    drawWhale(wphase, ampS);
+
+    const [x, y] = whalePos(wt, W, H);
+    if (prevX === null){ prevX = x; prevY = y; }
+    const vx = x - prevX, vy = y - prevY; prevX = x; prevY = y;
+    const sp = Math.hypot(vx, vy) || 1;
+    // image faces left; mirror when heading right (the turn eases through edge-on)
+    const targetFacing = vx > 0.02 ? -1 : vx < -0.02 ? 1 : facing;
+    facing += (targetFacing - facing) * Math.min(1, dt / 1100);
+    const pitch = Math.max(-16, Math.min(16, (vy / sp) * 22 * (vx < 0 ? -1 : 1)));
+    rot += (pitch - rot) * Math.min(1, dt / 700);
+    const strokePitch = Math.cos(wphase) * ampS * 22 * Math.sign(facing || 1); // body rocks with each beat
+    // depth: drift nearer / farther
+    const depth = 0.5 + 0.5 * Math.sin(T * 0.071 + 1.2);
+    const dScale = 0.84 + 0.26 * depth;
+    const turn = 1 - Math.min(1, Math.abs(facing));
+    const sx = Math.sign(facing || 1) * Math.max(0.05, Math.abs(facing)) * dScale;
+    const sy = dScale * (1 - 0.06 * turn);
+    const bob = Math.sin(T * 0.9) * 5;
+    whale.style.opacity = (0.82 + 0.18 * depth).toFixed(3);
+    whale.style.transform = `translate3d(${(x - ww / 2).toFixed(1)}px, ${(y - wh / 2 + bob).toFixed(1)}px, 0) rotate(${(rot + strokePitch).toFixed(2)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+  }
+
+  /* ---------------- Islands: mouse + scroll response ---------------- */
+  const islands = [...document.querySelectorAll('[data-island]')].map((el, k) => ({
+    el, float: el.querySelector('.float'), section: el.closest('.section'), page: el.closest('.page'),
+    phase: k * 1.7, rx: 0, ry: 0, rz: 0, ty: 0,
+  }));
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mx = (e.clientX / innerWidth) * 2 - 1;
+    my = (e.clientY / innerHeight) * 2 - 1;
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => { mx = 0; my = 0; });
+  let tilt = 0, tSec = 0;
+  function tickIslands(dt){
+    tSec += dt / 1000;
+    const k = Math.min(1, dt / 220);
+    // scroll velocity → gentle tilt, decays smoothly
+    tilt += (Math.max(-6, Math.min(6, scrollVel * 0.045)) - tilt) * Math.min(1, dt / 300);
+    scrollVel *= Math.pow(0.85, dt / 16);
+    islands.forEach(o => {
+      if (o.page !== pages[currentPage]) return;
+      const pg = o.page, h = pg.clientHeight || 1;
+      const rel = Math.max(-1.2, Math.min(1.2, (o.section.offsetTop - pg.scrollTop) / h));
+      if (Math.abs(rel) > 1.15) return;
+      if (reduce){ o.float.style.transform = 'none'; return; }
+      const tRy = mx * 9, tRx = -my * 6, tRz = mx * 1.5 + tilt + rel * 5;
+      const tTy = rel * 70 + Math.sin(tSec * 0.8 + o.phase) * 7;
+      o.ry += (tRy - o.ry) * k * 0.5; o.rx += (tRx - o.rx) * k * 0.5;
+      o.rz += (tRz - o.rz) * k * 0.6; o.ty += (tTy - o.ty) * k * 0.7;
+      o.float.style.transform =
+        `translate3d(${(mx * 8).toFixed(1)}px, ${o.ty.toFixed(1)}px, 0) rotateX(${o.rx.toFixed(2)}deg) rotateY(${o.ry.toFixed(2)}deg) rotateZ(${o.rz.toFixed(2)}deg)`;
+    });
+  }
+
+  /* ---------------- One animation loop ---------------- */
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min(now - last, 64); last = now;
+    if (!document.hidden){
+      tickWhale(dt);
+      tickIslands(dt);
+    }
+    tickSlides(now);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- Contact & resume ---------------- */
+  document.getElementById('copyLine').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText('ppe.'); toast('Line ID “ppe.” copied'); }
+    catch(_) { toast('Line ID: ppe.'); }
+  });
+  const resumeBtn = document.getElementById('resumeBtn');
+  if (RESUME_URL){ resumeBtn.href = RESUME_URL; }
+  else {
+    resumeBtn.addEventListener('click', e => { e.preventDefault(); toast('Resume file not attached yet'); });
+    resumeBtn.setAttribute('data-placeholder', 'resume-url');
+  }
+
+  /* ---------------- Init ---------------- */
+  const startPage = (location.hash || '#work').slice(1);
+  if (startPage === 'about'){
+    pages.work.classList.remove('is-current'); pages.work.setAttribute('inert', '');
+    pages.about.classList.add('is-current'); pages.about.removeAttribute('inert');
+    currentPage = 'about';
+    document.querySelectorAll('.navlink').forEach(a => a.dataset.nav === 'about' ? a.setAttribute('aria-current','page') : a.removeAttribute('aria-current'));
+  }
+  const deep = (location.hash.match(/^#work\/([\w-]+)/) || [])[1];
+  const deepFig = deep && document.querySelector('.proj[data-cs="' + deep + '"]');
+  if (deepFig){
+    const i = sectionsOf('work').indexOf(deepFig.closest('.section'));
+    try { history.replaceState(null, '', '#work'); } catch(_) {}
+    requestAnimationFrame(() => goTo(i, { instant: true }));
+  } else requestAnimationFrame(() => setActive(0));
+  addEventListener('resize', () => {
+    // re-snap to the active section after a resize
+    const el = pages[currentPage];
+    el.scrollTo({ top: sectionsOf(currentPage)[state[currentPage].idx].offsetTop, behavior: 'auto' });
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

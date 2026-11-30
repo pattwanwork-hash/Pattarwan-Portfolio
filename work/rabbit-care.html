@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rabbit Care — Pattarwan Pumnikom</title>
+<meta name="description" content="Rabbit Care — Motor insurance purchase flow and design system. Case study by Pattarwan Pumnikom.">
+<link rel="preload" as="font" type="font/ttf" href="../assets/fonts/Urbanist.ttf" crossorigin>
+<style>
+@font-face{font-family:"Urbanist";src:url("../assets/fonts/Urbanist.ttf") format("truetype");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --bg:#000;--fg:#fff;--fg-2:rgba(255,255,255,.86);
+  --u:min(1vw, 1.8721vh);
+  --gut:6.4vw;
+  --font:"Urbanist","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg)}
+body{font-family:var(--font);font-weight:400;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;background:var(--bg)}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid rgba(255,255,255,.9);outline-offset:4px;border-radius:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Header (identical to home: fixed) ---------- */
+.site-header{position:fixed;inset:0 0 auto 0;z-index:20;pointer-events:none;height:calc(var(--u)*9.5);background:#000}
+.brand{position:absolute;left:calc(var(--u)*3.65);top:calc(var(--u)*2.72);font-size:max(15px, calc(var(--u)*1.6));line-height:1.3;font-weight:400;letter-spacing:.01em;pointer-events:auto}
+.nav{position:absolute;right:calc(var(--u)*3.48);top:calc(var(--u)*4.77);transform:translateY(-50%);display:flex;align-items:center;pointer-events:auto}
+.nav a{position:relative;font-size:max(13px, calc(var(--u)*1.0));letter-spacing:.01em;font-weight:400;opacity:.92;transition:opacity .3s var(--ease);padding:.35em 0}
+.nav a + a{margin-left:max(26px, calc(var(--u)*3.3))}
+.nav a.li{margin-left:max(26px, calc(var(--u)*3.72));display:flex}
+.nav a:hover{opacity:1}
+.nav a.navlink::after{content:"";position:absolute;left:50%;bottom:.05em;height:1px;width:80%;background:currentColor;transform:translateX(-50%) scaleX(0);transform-origin:center;transition:transform .45s var(--ease)}
+.nav a.navlink:hover::after{transform:translateX(-50%) scaleX(.45)}
+.nav a.navlink[aria-current="page"]::after{transform:translateX(-50%) scaleX(1)}
+.li svg{width:max(20px, calc(var(--u)*1.02));height:max(20px, calc(var(--u)*1.02))}
+
+/* ---------- Footer (identical to home: fixed) ---------- */
+.site-footer{position:fixed;inset:auto 0 0 0;z-index:20;pointer-events:none;height:calc(var(--u)*7);background:#000}
+.foot-left{position:absolute;left:calc(var(--u)*3.65);bottom:calc(var(--u)*2.92);font-size:max(11px, calc(var(--u)*.85));line-height:1.5;font-weight:300;color:var(--fg-2)}
+.scroll-arrow{position:absolute;right:calc(var(--u)*3.6);bottom:calc(var(--u)*2.55);width:max(34px, calc(var(--u)*1.9));height:max(34px, calc(var(--u)*1.9));display:grid;place-items:center;pointer-events:auto;border-radius:50%;opacity:.9;transition:opacity .3s var(--ease)}
+.scroll-arrow:hover{opacity:1}
+.scroll-arrow svg{width:56%;height:56%;transition:transform .6s var(--ease)}
+.scroll-arrow:hover svg{transform:translateY(3px)}
+.scroll-arrow.is-up svg{transform:rotate(180deg)}
+.scroll-arrow.is-up:hover svg{transform:rotate(180deg) translateY(3px)}
+
+/* ---------- Buttons (one design language: Go to Website) ---------- */
+.ctl{display:inline-flex;align-items:center;justify-content:center;gap:.6em;height:max(38px, calc(var(--u)*2.55));border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(60,60,60,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:max(13px, calc(var(--u)*.86));letter-spacing:.01em;line-height:1;white-space:nowrap;pointer-events:auto;transition:background .3s var(--ease), border-color .3s var(--ease), transform .3s var(--ease), opacity .35s var(--ease)}
+.ctl:hover{background:rgba(96,96,96,.85);border-color:rgba(255,255,255,.5);transform:translateY(-2px)}
+.ctl:active{transform:translateY(0) scale(.97);background:rgba(120,120,120,.9)}
+.ctl-txt{padding:0 1.7em}
+.ctl-ico{width:max(38px, calc(var(--u)*2.55));padding:0}
+.ctl-ico svg{width:1.35em;height:1.35em}
+.go-site{position:absolute;left:50%;bottom:calc(var(--u)*2.7);transform:translateX(-50%);padding:0 1.7em}
+.go-site:hover{transform:translateX(-50%) translateY(-2px)}
+.go-site:active{transform:translateX(-50%) scale(.97)}
+.go-site.is-hidden{opacity:0;pointer-events:none}
+
+/* ---------- Case study: 2x images + live text on a 1512 artboard ---------- */
+.work-page{padding-top:calc(var(--u)*9.5);padding-bottom:calc(var(--u)*7)}
+.doc{position:relative;width:calc(100% - var(--gut)*2);margin:0 auto;container-type:inline-size}
+.doc .imgs img{width:100%}
+.txt{position:absolute;inset:0;--k:calc(100cqw / 1512)}
+.t{position:absolute;font-family:var(--font);letter-spacing:0;text-rendering:geometricPrecision}
+.t p{margin:0}
+.t p.li{position:relative;padding-left:1.5em}
+.t p.li::before{content:"";position:absolute;left:.62em;top:calc(.5lh - .1em);width:.2em;height:.2em;border-radius:50%;background:currentColor}
+
+/* ---------- End of case study ---------- */
+.end-nav{position:absolute;left:50%;bottom:calc(var(--u)*2.45);transform:translateX(-50%);display:flex;align-items:center;gap:max(10px, calc(var(--u)*.8));pointer-events:auto}
+.end-space{height:calc(var(--u)*3)}
+
+@media (max-aspect-ratio: 1/1), (max-width: 700px){
+  :root{--gut:16px}
+  .brand{left:6vw;top:22px;font-size:15px}
+  .nav{right:6vw;top:42px}
+  .nav a + a{margin-left:22px}
+  .nav a.li{margin-left:22px}
+  .site-header{height:84px;background:#000}
+  .site-footer{height:84px;background:#000}
+  .foot-left{left:6vw;bottom:20px;font-size:11px}
+  .scroll-arrow{right:calc(6vw - 8px);bottom:14px}
+  .go-site{bottom:96px}
+  .work-page{padding-top:84px;padding-bottom:140px}
+  .site-footer{height:140px}
+  .end-nav{bottom:66px;gap:10px}
+  .end-space{height:16px}
+  .doc{display:none}
+  main .mdoc{display:block;width:calc(100% - var(--gut)*2);margin:0 auto;container-type:inline-size}
+}
+/* ---------- Mobile: readable flowing text between image crops ---------- */
+.mdoc{display:none}
+.mseg{position:relative;overflow:hidden;--k:calc(100cqw / 1512)}
+.mseg img{position:absolute;left:0;width:100%;max-width:none}
+.mflow{padding:28px 4px 32px;display:flex;flex-direction:column;gap:18px;font-family:var(--font);letter-spacing:.005em}
+.mflow p{margin:0}
+.mb{line-height:1.6}
+.mb p.gap{height:.8em}
+.mb p.li{position:relative;padding-left:1.15em}
+.mb p.li + p.li{margin-top:.45em}
+.mb p.li::before{content:"";position:absolute;left:.3em;top:calc(.8em - .14em);width:.28em;height:.28em;border-radius:50%;background:currentColor;opacity:.8}
+.mb.mh{line-height:1.2;margin-top:6px}
+.mkv{display:flex;flex-direction:column;gap:10px}
+.kv{display:grid;grid-template-columns:6.6em 1fr;column-gap:12px;line-height:1.45}
+.kv .k{white-space:nowrap}
+
+.ctl:focus-visible{outline-offset:3px;border-radius:999px}
+@media (prefers-reduced-motion: reduce){.ctl,.scroll-arrow,.scroll-arrow svg{transition:none}}
+
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="../index.html#work" aria-label="Pattarwan Pumnikom — back to work">PATTARWAN<br>PUMNIKOM</a>
+  <nav class="nav" aria-label="Primary">
+    <a class="navlink" href="../index.html#work" aria-current="page">WORK</a>
+    <a class="navlink" href="../index.html#about">ABOUT</a>
+    <a class="li" href="https://www.linkedin.com/in/pattarwan-pumnikom-11b4091ba/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile (opens in a new tab)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 2.5h18a.5.5 0 0 1 .5.5v18a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5Zm3.3 7.4V18h2.6V9.9H6.3Zm1.3-4a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Zm3.4 4V18h2.6v-4.3c0-1.1.2-2.2 1.6-2.2 1.4 0 1.4 1.3 1.4 2.3V18h2.6v-4.7c0-2.3-.5-4-3.2-4-1.3 0-2.1.7-2.5 1.4V9.9H11Z"/></svg></a>
+  </nav>
+</header>
+<main class="work-page">
+  <h1 class="sr-only">Rabbit Care</h1>
+  <article class="doc" style="--h:7425">
+    <div class="imgs"><img src="../assets/work/rabbit-care/0.webp" srcset="../assets/work/rabbit-care/0-1x.webp 1512w, ../assets/work/rabbit-care/0.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async"><img src="../assets/work/rabbit-care/1.webp" srcset="../assets/work/rabbit-care/1-1x.webp 1512w, ../assets/work/rabbit-care/1.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async"><img src="../assets/work/rabbit-care/2.webp" srcset="../assets/work/rabbit-care/2-1x.webp 1512w, ../assets/work/rabbit-care/2.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async" loading="lazy"><img src="../assets/work/rabbit-care/3.webp" srcset="../assets/work/rabbit-care/3-1x.webp 1512w, ../assets/work/rabbit-care/3.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async" loading="lazy"><img src="../assets/work/rabbit-care/4.webp" srcset="../assets/work/rabbit-care/4-1x.webp 1512w, ../assets/work/rabbit-care/4.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async" loading="lazy"><img src="../assets/work/rabbit-care/5.webp" srcset="../assets/work/rabbit-care/5-1x.webp 1512w, ../assets/work/rabbit-care/5.webp 3024w" sizes="87vw" width="1512" height="1200" alt="" decoding="async" loading="lazy"><img src="../assets/work/rabbit-care/6.webp" srcset="../assets/work/rabbit-care/6-1x.webp 1512w, ../assets/work/rabbit-care/6.webp 3024w" sizes="87vw" width="1512" height="225" alt="" decoding="async" loading="lazy"></div>
+    <div class="txt"><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*915);font-size:calc(var(--k)*32);line-height:1.2;font-weight:500;color:#ffffff;width:calc(var(--k)*996);text-transform:uppercase"><p class="ln">Rabbit Care</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*1017);font-size:calc(var(--k)*24);line-height:calc(var(--k)*48);font-weight:600;color:#5e5e5e;width:calc(var(--k)*131)"><p class="ln">Client : </p><p class="ln">Category :</p><p class="ln">Task : </p></div><div class="t" style="left:calc(var(--k)*411);top:calc(var(--k)*1017);font-size:calc(var(--k)*24);line-height:calc(var(--k)*48);font-weight:400;color:#ffffff;width:calc(var(--k)*860)"><p class="ln">Rabbit Care</p><p class="ln"><span style="font-weight:600">Website Responsive (Motor Insurance)</span></p><p class="ln"><span style="font-weight:600">Ux design, Ui design, Design System, Prototype</span></p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*1225);font-size:calc(var(--k)*24);line-height:1.2;font-weight:400;color:#5e5e5e;width:calc(var(--k)*996)"><p class="ln">Challenge<span style="font-weight:500">  :</span> </p><p class="ln">&nbsp;</p><p class="ln"><span style="color:#ffffff">Making Car Insurance Feel Simple</span></p><p class="ln"><span style="color:#ffffff">Designing an online flow where drivers get a motor insurance quote and buy a policy on their own, without an agent.</span></p><p class="li"><span style="color:#ffffff">Questions Before Price: The car&#x27;s brand, model and year must be collected before any quote can be shown.</span></p><p class="li"><span style="color:#ffffff">Hard-to-Compare Plans: Plans from many insurers differ in coverage type, conditions and price.</span></p><p class="li"><span style="color:#ffffff">One Look for Many Products: Every product on the platform needed the same visual language and components.</span></p><p class="ln">&nbsp;</p><p class="ln">Solution <span style="font-weight:500"> : </span></p><p class="ln">&nbsp;</p><p class="ln"><span style="color:#ffffff">Guided Steps &amp; One Design System</span></p><p class="ln"><span style="color:#ffffff">My strategy focused on breaking the purchase into small, guided steps built on a shared design system.</span></p><p class="ln">&nbsp;</p><p class="li"><span style="color:#ffffff">One Question per Step: Visual choices, like car brand logos, let users answer with a single tap and keep moving.</span></p><p class="li"><span style="color:#ffffff">Clear Comparison: Plan cards put price, coverage type and key benefits side by side so users can choose with confidence.</span></p><p class="li"><span style="color:#ffffff">Design System: Shared colours, type, spacing and components (buttons, inputs, cards) keep every product consistent and speed up handoff.</span></p></div><div class="t" style="left:calc(var(--k)*574.5);top:calc(var(--k)*5576);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.11);white-space:pre;text-transform:uppercase"><p class="ln">DESIGN SYSTEM</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*3537);font-size:calc(var(--k)*32);line-height:1.2;font-weight:500;color:#ffffff;width:calc(var(--k)*996);text-transform:uppercase"><p class="ln">Poppins / Kanit</p></div><div class="t" style="left:calc(var(--k)*91);top:calc(var(--k)*4419);font-size:calc(var(--k)*100);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.2);white-space:pre;text-transform:uppercase"><p class="ln">User</p><p class="ln">flow</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*2137);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.25);white-space:pre;text-transform:uppercase"><p class="ln">Work</p><p class="ln">process</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*2545);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.25);white-space:pre;text-transform:uppercase"><p class="ln">Role &amp; Team</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*2637);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#5e5e5e;width:calc(var(--k)*165)"><p class="ln">Role :</p></div><div class="t" style="left:calc(var(--k)*421);top:calc(var(--k)*2637);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:600;color:#ffffff;width:calc(var(--k)*824)"><p class="ln">UX/UI Designer for the motor insurance purchase flow and the design system</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*2723);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#5e5e5e;width:calc(var(--k)*165)"><p class="ln">Team :</p></div><div class="t" style="left:calc(var(--k)*421);top:calc(var(--k)*2723);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:600;color:#ffffff;width:calc(var(--k)*824)"><p class="ln">Requirements from Rabbit Care, handoff to developers</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*2827);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.25);white-space:pre;text-transform:uppercase"><p class="ln">Constraints</p></div><div class="t" style="left:calc(var(--k)*270);top:calc(var(--k)*2919);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;white-space:pre"><p class="ln">•</p></div><div class="t" style="left:calc(var(--k)*289);top:calc(var(--k)*2919);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;width:calc(var(--k)*904)"><p class="ln">Prices depend on the car&#x27;s details, so questions must come before any quote.</p></div><div class="t" style="left:calc(var(--k)*270);top:calc(var(--k)*2965);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;white-space:pre"><p class="ln">•</p></div><div class="t" style="left:calc(var(--k)*289);top:calc(var(--k)*2965);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;width:calc(var(--k)*904)"><p class="ln">Plans from many insurers, each with different coverage and conditions.</p></div><div class="t" style="left:calc(var(--k)*270);top:calc(var(--k)*3011);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;white-space:pre"><p class="ln">•</p></div><div class="t" style="left:calc(var(--k)*289);top:calc(var(--k)*3011);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;width:calc(var(--k)*904)"><p class="ln">The design system had to serve the whole platform, not only motor insurance.</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*3141);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.25);white-space:pre;text-transform:uppercase"><p class="ln">Outcome &amp; Learnings</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*3233);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#5e5e5e;width:calc(var(--k)*165)"><p class="ln">Outcome :</p></div><div class="t" style="left:calc(var(--k)*421);top:calc(var(--k)*3233);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:600;color:#ffffff;width:calc(var(--k)*824)"><p class="ln">Motor insurance purchase flow live at rabbitcare.com, built on a design system for the whole platform.</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*3319);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#5e5e5e;width:calc(var(--k)*165)"><p class="ln">Learning :</p></div><div class="t" style="left:calc(var(--k)*421);top:calc(var(--k)*3319);font-size:calc(var(--k)*24);line-height:calc(var(--k)*40);font-weight:400;color:#ffffff;width:calc(var(--k)*824)"><p class="ln">Building the design system alongside the flow meant new screens could be put together from shared parts instead of drawn from scratch.</p></div></div>
+  </article>
+  <article class="mdoc" aria-hidden="false"><div class="mseg" style="height:calc(var(--k)*1088)"><img src="../assets/work/rabbit-care/0.webp" srcset="../assets/work/rabbit-care/0-1x.webp 1512w, ../assets/work/rabbit-care/0.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*0)"></div><div class="mflow"><div class="mb" style="font-size:19px;font-weight:500;color:#ffffff;text-transform:uppercase"><p>Rabbit Care</p></div><div class="mkv"><div class="kv"><span class="k" style="font-size:16px;font-weight:600;color:#8c8c8c">Client :</span><span class="v" style="font-size:16px;font-weight:400;color:#ffffff">Rabbit Care</span></div><div class="kv"><span class="k" style="font-size:16px;font-weight:600;color:#8c8c8c">Category :</span><span class="v" style="font-size:16px;font-weight:400;color:#ffffff"><span style="font-weight:600">Website Responsive (Motor Insurance)</span></span></div><div class="kv"><span class="k" style="font-size:16px;font-weight:600;color:#8c8c8c">Task :</span><span class="v" style="font-size:16px;font-weight:400;color:#ffffff"><span style="font-weight:600">Ux design, Ui design, Design System, Prototype</span></span></div></div><div class="mb" style="font-size:16px;font-weight:400;color:#8c8c8c"><p>Challenge<span style="font-weight:500">  :</span></p><p class="gap"></p><p><span style="color:#ffffff">Making Car Insurance Feel Simple</span></p><p><span style="color:#ffffff">Designing an online flow where drivers get a motor insurance quote and buy a policy on their own, without an agent.</span></p><p class="li"><span style="color:#ffffff">Questions Before Price: The car&#x27;s brand, model and year must be collected before any quote can be shown.</span></p><p class="li"><span style="color:#ffffff">Hard-to-Compare Plans: Plans from many insurers differ in coverage type, conditions and price.</span></p><p class="li"><span style="color:#ffffff">One Look for Many Products: Every product on the platform needed the same visual language and components.</span></p><p class="gap"></p><p>Solution <span style="font-weight:500"> : </span></p><p class="gap"></p><p><span style="color:#ffffff">Guided Steps &amp; One Design System</span></p><p><span style="color:#ffffff">My strategy focused on breaking the purchase into small, guided steps built on a shared design system.</span></p><p class="gap"></p><p class="li"><span style="color:#ffffff">One Question per Step: Visual choices, like car brand logos, let users answer with a single tap and keep moving.</span></p><p class="li"><span style="color:#ffffff">Clear Comparison: Plan cards put price, coverage type and key benefits side by side so users can choose with confidence.</span></p><p class="li"><span style="color:#ffffff">Design System: Shared colours, type, spacing and components (buttons, inputs, cards) keep every product consistent and speed up handoff.</span></p></div></div><div class="mseg" style="height:calc(var(--k)*212)"><img src="../assets/work/rabbit-care/1.webp" srcset="../assets/work/rabbit-care/1-1x.webp 1512w, ../assets/work/rabbit-care/1.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*-724)"></div><div class="mflow"><div class="mb mh" style="font-size:22px;font-weight:500;color:rgba(255,255,255,0.62);text-transform:uppercase"><p>Work</p><p>process</p></div></div><div class="mseg" style="height:calc(var(--k)*384)"><img src="../assets/work/rabbit-care/1.webp" srcset="../assets/work/rabbit-care/1-1x.webp 1512w, ../assets/work/rabbit-care/1.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*-936)"><img src="../assets/work/rabbit-care/2.webp" srcset="../assets/work/rabbit-care/2-1x.webp 1512w, ../assets/work/rabbit-care/2.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*264)"></div><div class="mflow"><div class="mb mh" style="font-size:22px;font-weight:500;color:rgba(255,255,255,0.62);text-transform:uppercase"><p>Role &amp; Team</p></div><div class="mkv"><div class="kv"><span class="k" style="font-size:16px;font-weight:400;color:#8c8c8c">Role :</span><span class="v" style="font-size:16px;font-weight:600;color:#ffffff">UX/UI Designer for the motor insurance purchase flow and the design system</span></div></div><div class="mkv"><div class="kv"><span class="k" style="font-size:16px;font-weight:400;color:#8c8c8c">Team :</span><span class="v" style="font-size:16px;font-weight:600;color:#ffffff">Requirements from Rabbit Care, handoff to developers</span></div></div><div class="mb mh" style="font-size:22px;font-weight:500;color:rgba(255,255,255,0.62);text-transform:uppercase"><p>Constraints</p></div><div class="mb" style="font-size:16px;font-weight:400;color:#ffffff"><p class="li">Prices depend on the car&#x27;s details, so questions must come before any quote.</p></div><div class="mb" style="font-size:16px;font-weight:400;color:#ffffff"><p class="li">Plans from many insurers, each with different coverage and conditions.</p></div><div class="mb" style="font-size:16px;font-weight:400;color:#ffffff"><p class="li">The design system had to serve the whole platform, not only motor insurance.</p></div><div class="mb mh" style="font-size:22px;font-weight:500;color:rgba(255,255,255,0.62);text-transform:uppercase"><p>Outcome &amp; Learnings</p></div><div class="mkv"><div class="kv"><span class="k" style="font-size:16px;font-weight:400;color:#8c8c8c">Outcome :</span><span class="v" style="font-size:16px;font-weight:600;color:#ffffff">Motor insurance purchase flow live at rabbitcare.com, built on a design system for the whole platform.</span></div></div><div class="mkv"><div class="kv"><span class="k" style="font-size:16px;font-weight:400;color:#8c8c8c">Learning :</span><span class="v" style="font-size:16px;font-weight:400;color:#ffffff">Building the design system alongside the flow meant new screens could be put together from shared parts instead of drawn from scratch.</span></div></div></div><div class="mseg" style="height:calc(var(--k)*4001)"><img src="../assets/work/rabbit-care/2.webp" srcset="../assets/work/rabbit-care/2-1x.webp 1512w, ../assets/work/rabbit-care/2.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*-1024)"><img src="../assets/work/rabbit-care/3.webp" srcset="../assets/work/rabbit-care/3-1x.webp 1512w, ../assets/work/rabbit-care/3.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*176)"><img src="../assets/work/rabbit-care/4.webp" srcset="../assets/work/rabbit-care/4-1x.webp 1512w, ../assets/work/rabbit-care/4.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*1376)"><img src="../assets/work/rabbit-care/5.webp" srcset="../assets/work/rabbit-care/5-1x.webp 1512w, ../assets/work/rabbit-care/5.webp 3024w" sizes="100vw" width="1512" height="1200" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*2576)"><img src="../assets/work/rabbit-care/6.webp" srcset="../assets/work/rabbit-care/6-1x.webp 1512w, ../assets/work/rabbit-care/6.webp 3024w" sizes="100vw" width="1512" height="225" alt="" decoding="async" loading="lazy" style="top:calc(var(--k)*3776)"><div class="t" style="left:calc(var(--k)*574.5);top:calc(var(--k)*2152);font-size:calc(var(--k)*48);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.11);white-space:pre;text-transform:uppercase"><p class="ln">DESIGN SYSTEM</p></div><div class="t" style="left:calc(var(--k)*260);top:calc(var(--k)*113);font-size:calc(var(--k)*32);line-height:1.2;font-weight:500;color:#ffffff;width:calc(var(--k)*996);text-transform:uppercase"><p class="ln">Poppins / Kanit</p></div><div class="t" style="left:calc(var(--k)*91);top:calc(var(--k)*995);font-size:calc(var(--k)*100);line-height:1.2;font-weight:500;color:rgba(255,255,255,0.2);white-space:pre;text-transform:uppercase"><p class="ln">User</p><p class="ln">flow</p></div></div></article>
+  <div class="end-space"></div>
+</main>
+<footer class="site-footer">
+  <p class="foot-left">UX / UI and PRODUCT DESIGNER<br>Currently based in Bangkok, Thailand</p>
+  <nav class="end-nav" aria-label="Project navigation">
+    <a class="ctl ctl-ico" href="../index.html#work/rabbit-care" aria-label="All projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M10 5.5 3.5 12l6.5 6.5"/></svg></a>
+    <a class="ctl ctl-txt" href="https://rabbitcare.com/product/motor-insurance/questions" target="_blank" rel="noopener noreferrer">Go to Website</a>
+    <a class="ctl ctl-ico" href="muketing.html" aria-label="Next project: Knorr Fortune Card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M14 5.5l6.5 6.5-6.5 6.5"/></svg></a>
+  </nav>
+  <button class="scroll-arrow" id="arrow" type="button" aria-label="Scroll down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M5.5 14l6.5 6.5 6.5-6.5"/></svg></button>
+</footer>
+<script>
+(() => {
+  const arrow = document.getElementById('arrow');
+  const smooth = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  const update = () => {
+    const up = scrollY > innerHeight * .35;
+    arrow.classList.toggle('is-up', up);
+    arrow.setAttribute('aria-label', up ? 'Back to top' : 'Scroll down');
+    
+  };
+  addEventListener('scroll', update, {passive: true}); addEventListener('resize', update); update();
+  arrow.addEventListener('click', () => scrollTo({top: arrow.classList.contains('is-up') ? 0 : innerHeight * .8, behavior: smooth()}));
+})();
+</script>
+</body>
+</html>
